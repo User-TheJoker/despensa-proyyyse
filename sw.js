@@ -1,4 +1,4 @@
-const CACHE_NAME = 'despensa-pro-v2.4';
+const CACHE_NAME = 'despensa-pro-v2.6';
 self.addEventListener('install', (e) => {
   self.skipWaiting();
 });

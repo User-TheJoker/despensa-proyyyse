@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
-  <title>Mi Despensa PRO v2.4</title>
+  <title>Mi Despensa PRO v2.6</title>
   <link rel="manifest" href="./manifest.json">
   <meta name="theme-color" content="#0f172a">
   <meta name="apple-mobile-web-app-capable" content="yes">
@@ -520,13 +520,21 @@
         </div>
         <button type="button" data-close="modalAllClients" class="p-1.5 text-slate-400 font-bold text-lg">✕</button>
       </div>
+      <div class="surface-subtle bg-slate-50 rounded-xl p-2.5 border border-slate-200 space-y-1.5">
+        <p class="text-[11px] font-bold text-slate-500 uppercase">Crear persona nueva</p>
+        <div class="flex gap-1.5">
+          <input type="text" id="quickNewClientName" placeholder="Nombre y apellido" class="input-field flex-1 px-2.5 py-2 rounded-lg border border-slate-300 text-sm font-semibold">
+          <button type="button" id="btnQuickCreateClient" class="px-3.5 py-2 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white font-extrabold text-xs shrink-0">+ Crear</button>
+        </div>
+        <input type="tel" id="quickNewClientPhone" placeholder="Teléfono / WhatsApp (opcional)" class="input-field w-full px-2.5 py-1.5 rounded-lg border border-slate-300 text-xs">
+      </div>
       <input type="text" id="searchAllClientsInput" placeholder="Buscar persona..." autocomplete="off" class="input-field w-full px-3 py-2.5 rounded-xl border border-slate-300 text-sm">
       <div id="allClientsList" class="divide-y divide-slate-100 overflow-y-auto flex-1 max-h-80"></div>
     </div>
   </div>
 
   <!-- Modal Editar Cliente -->
-  <div id="modalEditClient" class="hidden fixed inset-0 z-50 bg-slate-900/70 flex items-end sm:items-center justify-center p-3">
+  <div id="modalEditClient" class="hidden fixed inset-0 z-[60] bg-slate-900/70 flex items-end sm:items-center justify-center p-3">
     <div class="surface bg-white w-full max-w-md rounded-2xl p-4 shadow-2xl animate-slide-up space-y-3">
       <div class="flex items-center justify-between">
         <h3 class="font-extrabold text-base">✏️ Editar Persona</h3>
@@ -791,8 +799,77 @@
     </div>
   </div>
 
+  <!-- Modal Mini-Ticket de Fiado (Detalle completo de deuda por persona) -->
+  <div id="modalClientTicket" class="hidden fixed inset-0 z-[55] bg-slate-900/65 flex items-end sm:items-center justify-center p-3">
+    <div class="surface bg-white w-full max-w-md rounded-2xl p-4 shadow-2xl animate-slide-up space-y-3 max-h-[90vh] flex flex-col">
+      <div class="flex items-start justify-between gap-2 border-b border-slate-200 pb-2.5">
+        <div class="min-w-0">
+          <div class="flex items-center gap-1.5 flex-wrap">
+            <h3 id="ctClientName" class="font-extrabold text-lg truncate">Cliente</h3>
+            <span id="ctDaysBadge" class="px-2 py-0.5 rounded-full text-xs font-extrabold"></span>
+          </div>
+          <p id="ctClientMeta" class="text-xs text-slate-500 mt-0.5"></p>
+        </div>
+        <button type="button" data-close="modalClientTicket" class="p-1.5 text-slate-400 hover:text-slate-600 font-bold text-lg shrink-0">✕</button>
+      </div>
+      <div class="surface-subtle bg-rose-50 rounded-xl p-3 border border-rose-200 flex items-center justify-between">
+        <div>
+          <span class="text-[11px] font-bold text-rose-700 uppercase block">Total adeudado</span>
+          <span id="ctSinceText" class="text-xs text-rose-600"></span>
+        </div>
+        <strong id="ctTotalSaldo" class="text-2xl font-extrabold text-rose-600 tabular-nums">$0</strong>
+      </div>
+      <div id="ctBodyScroll" class="flex-1 overflow-y-auto space-y-3 pr-0.5">
+        <div>
+          <p class="text-[11px] font-extrabold text-slate-500 uppercase mb-1.5">🧾 Detalle de lo que debe</p>
+          <div id="ctChargesList" class="divide-y divide-slate-100 border border-slate-200 rounded-xl px-3"></div>
+        </div>
+        <div id="ctPaymentsWrap" class="hidden">
+          <p class="text-[11px] font-extrabold text-emerald-700 uppercase mb-1.5">✅ Pagos registrados recientes</p>
+          <div id="ctPaymentsList" class="divide-y divide-slate-100 border border-emerald-200 bg-emerald-50/40 rounded-xl px-3"></div>
+        </div>
+        <div id="ctEnvasesWrap" class="hidden">
+          <p class="text-[11px] font-extrabold text-indigo-700 uppercase mb-1.5">🍾 Envases prestados</p>
+          <div id="ctEnvasesList" class="space-y-1 border border-indigo-200 bg-indigo-50/40 rounded-xl p-2.5 text-xs font-bold text-indigo-900"></div>
+        </div>
+      </div>
+      <div class="flex gap-2 pt-1 border-t border-slate-200">
+        <button type="button" id="btnCtCobrar" class="flex-1 py-3 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-extrabold text-sm">💵 Cobrar</button>
+        <button type="button" id="btnCtWhatsapp" class="px-4 py-3 rounded-xl bg-green-100 hover:bg-green-200 text-green-800 font-extrabold text-sm">📲 WhatsApp</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal Mini-Ticket de Venta en Caja (Detalle completo + desglose de pago) -->
+  <div id="modalSaleDetail" class="hidden fixed inset-0 z-[55] bg-slate-900/65 flex items-end sm:items-center justify-center p-3">
+    <div class="surface bg-white w-full max-w-md rounded-2xl p-4 shadow-2xl animate-slide-up space-y-3 max-h-[90vh] flex flex-col">
+      <div class="flex items-start justify-between gap-2 border-b border-slate-200 pb-2.5">
+        <div>
+          <h3 class="font-extrabold text-base flex items-center gap-1.5">🧾 Ticket de Venta <span id="sdMethodBadge" class="px-2 py-0.5 rounded text-xs font-bold"></span></h3>
+          <p id="sdDateTime" class="text-xs text-slate-500 mt-0.5"></p>
+        </div>
+        <button type="button" data-close="modalSaleDetail" class="p-1.5 text-slate-400 hover:text-slate-600 font-bold text-lg shrink-0">✕</button>
+      </div>
+      <div class="surface-subtle bg-slate-50 rounded-xl p-3 border border-slate-200 space-y-2">
+        <div class="flex items-center justify-between">
+          <span class="text-xs font-bold text-slate-500 uppercase">Total del ticket</span>
+          <strong id="sdTotal" class="text-2xl font-extrabold text-emerald-600 tabular-nums">$0</strong>
+        </div>
+        <div id="sdPayBreakdown" class="flex flex-wrap gap-1.5 pt-1 border-t border-slate-200/80 text-xs font-bold"></div>
+      </div>
+      <div class="flex-1 overflow-y-auto">
+        <p class="text-[11px] font-extrabold text-slate-500 uppercase mb-1.5">Productos vendidos</p>
+        <div id="sdItemsList" class="divide-y divide-slate-100 border border-slate-200 rounded-xl px-3"></div>
+      </div>
+      <div class="flex items-center justify-between text-xs text-slate-500 pt-1 border-t border-slate-200">
+        <span id="sdGanancia"></span>
+        <button type="button" data-close="modalSaleDetail" class="px-4 py-2 rounded-xl bg-slate-200 hover:bg-slate-300 text-slate-800 font-bold text-xs">Cerrar</button>
+      </div>
+    </div>
+  </div>
+
   <!-- Modal Confirmación Genérica -->
-  <div id="modalConfirm" class="hidden fixed inset-0 z-50 bg-slate-900/75 flex items-center justify-center p-4">
+  <div id="modalConfirm" class="hidden fixed inset-0 z-[70] bg-slate-900/75 flex items-center justify-center p-4">
     <div class="surface bg-white w-full max-w-sm rounded-2xl p-4 shadow-2xl animate-slide-up space-y-3">
       <h3 id="confirmTitle" class="font-extrabold text-base">Confirmar acción</h3>
       <p id="confirmBody" class="text-sm text-slate-600 leading-snug"></p>
@@ -849,6 +926,14 @@ const MAX_NORMAL_AMOUNT = 300000;
 
 function safeStorageGet(k) { try { return localStorage.getItem(k); } catch (e) { return null; } }
 function safeStorageSet(k, v) { try { localStorage.setItem(k, v); } catch (e) {} }
+function parseNum(v) { const n = parseFloat(String(v ?? '').trim().replace(',', '.')); return isNaN(n) ? 0 : n; }
+function errMsg(e) { return (e && (e.message || e.details || e.hint)) ? String(e.message || e.details || e.hint) : String(e || 'Error desconocido'); }
+async function ensureActiveTurno() {
+  if (state.turnoActual && state.turnoActual.id) return state.turnoActual;
+  await refreshAllData();
+  if (!state.turnoActual || !state.turnoActual.id) throw new Error('No hay un turno abierto disponible. Tocá el botón de actualizar (🔄).');
+  return state.turnoActual;
+}
 function uid() {
   if (typeof crypto !== 'undefined' && crypto.randomUUID) return crypto.randomUUID();
   return 'id-' + Date.now() + '-' + Math.random().toString(36).slice(2, 9);
@@ -975,20 +1060,22 @@ async function refreshAllData() {
   if (isCloud && sbClient) {
     try {
       const [pRes, tRes, hRes, cgRes, cRes, fRes, eRes] = await Promise.all([
-        sbClient.from('productos').select('*').eq('activo', true).order('favorito', { ascending: false }).order('nombre'),
+        sbClient.from('productos').select('*').eq('activo', true).order('favorito', { ascending: false }).order('nombre').limit(3000),
         sbClient.from('turnos_caja').select('*').eq('estado', 'abierto').limit(1),
-        sbClient.from('turnos_caja').select('*').eq('estado', 'cerrado').order('fecha_cierre', { ascending: false }).limit(20),
-        sbClient.from('movimientos_caja').select('*').eq('caja', 'caja_grande').eq('anulado', false).order('fecha', { ascending: false }).limit(80),
-        sbClient.from('clientes').select('*').eq('activo', true).order('nombre'),
-        sbClient.from('fiados_movimientos').select('*').eq('anulado', false).order('fecha', { ascending: false }).limit(500),
-        sbClient.from('envases_movimientos').select('*').eq('anulado', false).order('fecha', { ascending: false }).limit(500)
+        sbClient.from('turnos_caja').select('*').eq('estado', 'cerrado').order('fecha_cierre', { ascending: false }).limit(30),
+        sbClient.from('movimientos_caja').select('*').eq('caja', 'caja_grande').eq('anulado', false).order('fecha', { ascending: false }).limit(200),
+        sbClient.from('clientes').select('*').eq('activo', true).order('nombre').limit(2000),
+        sbClient.from('fiados_movimientos').select('*').eq('anulado', false).order('fecha', { ascending: false }).limit(3000),
+        sbClient.from('envases_movimientos').select('*').eq('anulado', false).order('fecha', { ascending: false }).limit(3000)
       ]);
-      if (pRes.error) throw pRes.error;
+      const firstErr = pRes.error || tRes.error || hRes.error || cgRes.error || cRes.error || fRes.error || eRes.error;
+      if (firstErr) throw firstErr;
       state.productos = pRes.data || [];
       let turno = (tRes.data && tRes.data[0]) || null;
       if (!turno) {
         const lastClosed = (hRes.data && hRes.data[0]) ? Number(hRes.data[0].efectivo_dejado_chica || 0) : 0;
         const ins = await sbClient.from('turnos_caja').insert({ saldo_inicial: lastClosed, estado: 'abierto' }).select().single();
+        if (ins.error) throw ins.error;
         turno = ins.data;
       }
       state.turnoActual = turno; state.historialTurnos = hRes.data || []; state.movsCajaGrande = cgRes.data || [];
@@ -1066,20 +1153,22 @@ async function apiDeleteClient(id) {
 }
 
 async function apiSaveSale(items, metodo, montoEfec, montoMp) {
+  const turno = await ensureActiveTurno();
   const total = Math.round(items.reduce((s, i) => s + i.subtotal, 0) * 100) / 100;
   const ganancia = Math.round(items.reduce((s, i) => s + i.ganancia, 0) * 100) / 100;
   const detalle = items.map(i => i.tipo === 'Pesable' ? `${i.nombre} (${Math.round(i.cantidad)}g)` : `${i.nombre} x${i.cantidad}`).join(', ');
   if (isCloud && sbClient) {
     const { data: venta, error } = await sbClient.from('ventas').insert({
-      turno_id: state.turnoActual.id, total, ganancia, metodo_pago: metodo,
+      turno_id: turno.id, total, ganancia, metodo_pago: metodo,
       monto_efectivo: montoEfec, monto_mp: montoMp, detalle_resumen: detalle
     }).select().single();
     if (error) throw error;
-    await sbClient.from('venta_items').insert(items.map(i => ({
+    const { error: eItems } = await sbClient.from('venta_items').insert(items.map(i => ({
       venta_id: venta.id, producto_id: i.producto_id || null, nombre_snapshot: i.nombre,
       tipo: i.tipo, cantidad: i.cantidad, precio_unitario: i.precio_unitario,
       costo_unitario: i.costo_unitario, subtotal: i.subtotal, ganancia: i.ganancia
     })));
+    if (eItems) console.warn('venta_items warning:', eItems);
     return { ventaId: venta.id, total, detalle };
   } else {
     const db = initLocalDB(); const vid = uid();
@@ -1089,23 +1178,36 @@ async function apiSaveSale(items, metodo, montoEfec, montoMp) {
   }
 }
 
-async function apiAddFiadoCharge({ clienteId, monto, detalle, ventaId = null }) {
+async function apiGetSaleItems(ventaId) {
   if (isCloud && sbClient) {
-    const { error } = await sbClient.from('fiados_movimientos').insert({ cliente_id: clienteId, turno_id: state.turnoActual.id, venta_id: ventaId, tipo: 'cargo', monto, metodo_pago: null, detalle });
+    const { data, error } = await sbClient.from('venta_items').select('*').eq('venta_id', ventaId);
+    if (error) { console.warn(error); return []; }
+    return data || [];
+  } else {
+    const db = initLocalDB();
+    return (db.venta_items || []).filter(i => i.venta_id === ventaId);
+  }
+}
+
+async function apiAddFiadoCharge({ clienteId, monto, detalle, ventaId = null }) {
+  const turno = await ensureActiveTurno();
+  if (isCloud && sbClient) {
+    const { error } = await sbClient.from('fiados_movimientos').insert({ cliente_id: clienteId, turno_id: turno.id, venta_id: ventaId, tipo: 'cargo', monto, metodo_pago: null, detalle });
     if (error) throw error;
   } else {
     const db = initLocalDB();
-    db.fiados_movimientos.push({ id: uid(), cliente_id: clienteId, turno_id: state.turnoActual.id, venta_id: ventaId, fecha: new Date().toISOString(), tipo: 'cargo', monto, metodo_pago: null, detalle, anulado: false });
+    db.fiados_movimientos.push({ id: uid(), cliente_id: clienteId, turno_id: turno.id, venta_id: ventaId, fecha: new Date().toISOString(), tipo: 'cargo', monto, metodo_pago: null, detalle, anulado: false });
     saveLocalDB(db);
   }
 }
 
 async function apiPayFiado({ clienteId, clienteNombre, monto, metodoPago, canceloTotal }) {
+  const turno = await ensureActiveTurno();
   const detalle = canceloTotal ? `Cancelación total (${metodoPago})` : `Pago parcial (${metodoPago})`;
   if (isCloud && sbClient) {
-    const { error: e1 } = await sbClient.from('fiados_movimientos').insert({ cliente_id: clienteId, turno_id: state.turnoActual.id, tipo: 'pago', monto, metodo_pago: metodoPago, detalle });
+    const { error: e1 } = await sbClient.from('fiados_movimientos').insert({ cliente_id: clienteId, turno_id: turno.id, tipo: 'pago', monto, metodo_pago: metodoPago, detalle });
     if (e1) throw e1;
-    const { error: e2 } = await sbClient.from('movimientos_caja').insert({ turno_id: state.turnoActual.id, caja: 'caja_chica', tipo: 'ingreso', monto, motivo: `Cobro fiado: ${clienteNombre}`, metodo_pago: metodoPago });
+    const { error: e2 } = await sbClient.from('movimientos_caja').insert({ turno_id: turno.id, caja: 'caja_chica', tipo: 'ingreso', monto, motivo: `Cobro fiado: ${clienteNombre}`, metodo_pago: metodoPago });
     if (e2) throw e2;
   } else {
     const db = initLocalDB(); const now = new Date().toISOString();
@@ -1162,7 +1264,7 @@ async function apiAnnulEnvaseMov(id) {
 }
 
 async function apiSaveMovimiento({ caja, tipo, monto, motivo, metodo_pago }) {
-  const turnoId = caja === 'caja_chica' ? state.turnoActual.id : null;
+  const turnoId = caja === 'caja_chica' ? (await ensureActiveTurno()).id : null;
   if (isCloud && sbClient) { const { error } = await sbClient.from('movimientos_caja').insert({ turno_id: turnoId, caja, tipo, monto, motivo, metodo_pago }); if (error) throw error; }
   else { const db = initLocalDB(); db.movimientos.push({ id: uid(), turno_id: turnoId, fecha: new Date().toISOString(), caja, tipo, monto, motivo, metodo_pago, anulado: false }); saveLocalDB(db); }
 }
@@ -1225,8 +1327,14 @@ function computeTurnoKPIs() {
   const inicio = Number(state.turnoActual?.saldo_inicial || 0);
   let vEfec = 0, vMp = 0, vTot = 0, ganancia = 0, fiadoTurno = 0;
   state.ventasTurno.forEach(v => {
-    if (v.metodo_pago === 'Fiado') fiadoTurno += Number(v.total || 0);
-    else { vEfec += Number(v.monto_efectivo || 0); vMp += Number(v.monto_mp || 0); vTot += Number(v.total || 0); ganancia += Number(v.ganancia || 0); }
+    const mE = Number(v.monto_efectivo || 0), mM = Number(v.monto_mp || 0), tot = Number(v.total || 0);
+    if (v.metodo_pago === 'Fiado') {
+      vEfec += mE; vMp += mM;
+      vTot += (mE + mM);
+      fiadoTurno += Math.max(0, tot - mE - mM);
+    } else {
+      vEfec += mE; vMp += mM; vTot += tot; ganancia += Number(v.ganancia || 0);
+    }
   });
   let gEfec = 0, gMp = 0, iEfec = 0, iMp = 0;
   state.movsTurno.forEach(m => {
@@ -1416,19 +1524,22 @@ function renderClientesSection() {
         </div>`).join('');
       return `
         <div class="surface-subtle bg-slate-50 rounded-xl p-3.5 border border-slate-200 space-y-2">
-          <div class="flex items-start justify-between gap-2">
-            <div class="min-w-0">
-              <div class="flex items-center gap-1.5 flex-wrap">
-                <strong class="text-base font-extrabold truncate">${d.cliente.nombre}</strong>
-                <span class="px-2 py-0.5 rounded-full text-xs font-extrabold ${daysCls}">⏱ ${daysTxt}</span>
+          <div data-view-client-ticket="${d.cliente.id}" class="cursor-pointer active:opacity-80 space-y-2">
+            <div class="flex items-start justify-between gap-2">
+              <div class="min-w-0">
+                <div class="flex items-center gap-1.5 flex-wrap">
+                  <strong class="text-base font-extrabold truncate">${d.cliente.nombre}</strong>
+                  <span class="px-2 py-0.5 rounded-full text-xs font-extrabold ${daysCls}">⏱ ${daysTxt}</span>
+                </div>
+                <p class="text-xs text-slate-500">Desde ${fmtShortDate(d.oldestUnpaidDate)}${d.cliente.telefono ? ' · 📞 ' + d.cliente.telefono : ''}</p>
               </div>
-              <p class="text-xs text-slate-500">Desde ${fmtShortDate(d.oldestUnpaidDate)}${d.cliente.telefono ? ' · 📞 ' + d.cliente.telefono : ''}</p>
+              <div class="text-right shrink-0">
+                <div class="text-xl font-extrabold text-rose-600 tabular-nums">${fmtMoney(d.saldo)}</div>
+                <span class="text-[11px] font-bold text-indigo-600">🧾 Ver detalle</span>
+              </div>
             </div>
-            <div class="text-right shrink-0">
-              <div class="text-xl font-extrabold text-rose-600 tabular-nums">${fmtMoney(d.saldo)}</div>
-            </div>
+            <div class="space-y-1 border-t border-slate-200/70 pt-2">${detailsHtml}${d.unpaidCharges.length > 4 ? `<p class="text-[11px] font-bold text-indigo-600">+ ${d.unpaidCharges.length - 4} movimientos más — tocá para ver todo</p>` : ''}</div>
           </div>
-          <div class="space-y-1 border-t border-slate-200/70 pt-2">${detailsHtml}</div>
           <div class="flex gap-1.5 pt-1">
             <button type="button" data-pay-client="${d.cliente.id}" class="flex-1 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-extrabold text-sm">💵 Cobrar</button>
             <button type="button" data-wa-debt="${d.cliente.id}" class="px-3 py-2.5 rounded-xl bg-green-100 hover:bg-green-200 text-green-800 font-bold text-sm" title="Enviar por WhatsApp">📲</button>
@@ -1579,7 +1690,14 @@ function renderCaja() {
   else listEl.innerHTML = combined.map(item => {
     if (item._kind === 'venta') {
       const badgeCls = item.metodo_pago === 'MercadoPago' ? 'bg-sky-100 text-sky-800' : item.metodo_pago === 'Mixto' ? 'bg-indigo-100 text-indigo-800' : item.metodo_pago === 'Fiado' ? 'bg-amber-100 text-amber-900' : 'bg-emerald-100 text-emerald-800';
-      return `<div class="py-2.5 flex items-center justify-between gap-2"><div class="min-w-0"><div class="flex items-center gap-1.5"><span class="px-1.5 py-0.5 rounded text-[11px] font-bold ${badgeCls}">${item.metodo_pago}</span><strong class="text-sm tabular-nums">${fmtMoney(item.total)}</strong><span class="text-xs text-slate-400">${fmtDateTime(item.fecha)}</span></div><p class="text-xs text-slate-500 truncate mt-0.5">${item.detalle_resumen}</p></div><button type="button" data-annul-sale="${item.id}" data-annul-desc="${fmtMoney(item.total)} (${item.detalle_resumen.replace(/"/g, '')})" class="p-2 text-slate-400 hover:text-rose-600 text-sm font-bold shrink-0" title="Anular venta">🗑️</button></div>`;
+      const mE = Number(item.monto_efectivo || 0), mM = Number(item.monto_mp || 0), tot = Number(item.total || 0);
+      let splitTxt = '';
+      if (item.metodo_pago === 'Mixto') splitTxt = `💵 ${fmtMoney(mE)} · 📱 ${fmtMoney(mM)}`;
+      else if (item.metodo_pago === 'Fiado' && (mE > 0 || mM > 0)) {
+        const rest = Math.max(0, Math.round((tot - mE - mM) * 100) / 100);
+        splitTxt = `${mE > 0 ? '💵 ' + fmtMoney(mE) + ' · ' : ''}${mM > 0 ? '📱 ' + fmtMoney(mM) + ' · ' : ''}📒 ${fmtMoney(rest)}`;
+      }
+      return `<div class="py-2.5 flex items-center justify-between gap-2"><div data-view-sale="${item.id}" class="min-w-0 flex-1 cursor-pointer hover:bg-slate-50 active:opacity-80 rounded-lg px-1 py-0.5 -mx-1"><div class="flex items-center gap-1.5 flex-wrap"><span class="px-1.5 py-0.5 rounded text-[11px] font-bold ${badgeCls}">${item.metodo_pago}</span><strong class="text-sm tabular-nums">${fmtMoney(item.total)}</strong><span class="text-xs text-slate-400">${fmtDateTime(item.fecha)}</span><span class="text-[11px] font-bold text-indigo-600 ml-auto">🧾 Ver</span></div>${splitTxt ? `<p class="text-[11px] font-bold text-indigo-700 mt-0.5 tabular-nums">${splitTxt}</p>` : ''}<p class="text-xs text-slate-500 truncate mt-0.5">${item.detalle_resumen}</p></div><button type="button" data-annul-sale="${item.id}" data-annul-desc="${fmtMoney(item.total)} (${item.detalle_resumen.replace(/"/g, '')})" class="p-2 text-slate-400 hover:text-rose-600 text-sm font-bold shrink-0" title="Anular venta">🗑️</button></div>`;
     } else {
       const isEgreso = item.tipo === 'egreso';
       return `<div class="py-2.5 flex items-center justify-between gap-2 ${isEgreso ? 'bg-rose-50/40' : 'bg-emerald-50/40'} px-2 rounded-lg my-0.5"><div class="min-w-0"><div class="flex items-center gap-1.5"><span class="px-1.5 py-0.5 rounded text-[11px] font-bold ${isEgreso ? 'bg-rose-100 text-rose-800' : 'bg-emerald-100 text-emerald-800'}">${isEgreso ? 'GASTO CHICA' : 'INGRESO / FIADO'}</span><strong class="text-sm tabular-nums ${isEgreso ? 'text-rose-600' : 'text-emerald-600'}">${isEgreso ? '-' : '+'}${fmtMoney(item.monto)}</strong><span class="text-xs text-slate-400">${item.metodo_pago} · ${fmtDateTime(item.fecha)}</span></div><p class="text-xs text-slate-600 truncate mt-0.5">${item.motivo}</p></div><button type="button" data-annul-mov="${item.id}" class="p-2 text-slate-400 hover:text-rose-600 text-sm font-bold shrink-0" title="Anular movimiento">🗑️</button></div>`;
@@ -1667,6 +1785,100 @@ function requestDeleteClient(clientId) {
     await refreshAllData();
     showToast(`Se eliminó a "${cli.nombre}"`);
   });
+}
+
+let activeClientTicketId = null;
+function openClientTicketModal(clientId) {
+  const d = computeClientDebts().find(x => x.cliente.id === clientId);
+  if (!d) return;
+  activeClientTicketId = clientId;
+  const daysCls = d.diasDeuda >= 15 ? 'bg-rose-100 text-rose-800' : d.diasDeuda >= 7 ? 'bg-amber-100 text-amber-900' : 'bg-emerald-100 text-emerald-800';
+  document.getElementById('ctClientName').textContent = d.cliente.nombre;
+  const badge = document.getElementById('ctDaysBadge');
+  badge.className = `px-2 py-0.5 rounded-full text-xs font-extrabold ${daysCls}`;
+  badge.textContent = d.diasDeuda === 0 ? '⏱ Hoy' : `⏱ ${d.diasDeuda} ${d.diasDeuda === 1 ? 'día' : 'días'}`;
+  document.getElementById('ctClientMeta').textContent = d.cliente.telefono ? `📞 ${d.cliente.telefono}` : 'Sin teléfono cargado';
+  document.getElementById('ctTotalSaldo').textContent = fmtMoney(d.saldo);
+  document.getElementById('ctSinceText').textContent = `Deuda desde ${fmtShortDate(d.oldestUnpaidDate)}`;
+
+  document.getElementById('ctChargesList').innerHTML = d.unpaidCharges.map(ch => {
+    const orig = Number(ch.monto || 0);
+    const rem = Number(ch.restante || 0);
+    const partialNote = rem < orig ? `<span class="text-[11px] font-bold text-emerald-700"> (orig. ${fmtMoney(orig)}, pagó ${fmtMoney(orig - rem)})</span>` : '';
+    return `<div class="py-2.5 space-y-0.5">
+      <div class="flex items-center justify-between gap-2">
+        <span class="text-[11px] font-bold text-slate-400">${fmtDateTime(ch.fecha)}</span>
+        <strong class="text-sm font-extrabold text-rose-600 tabular-nums shrink-0">${fmtMoney(rem)}</strong>
+      </div>
+      <p class="text-sm font-semibold text-slate-800 whitespace-normal break-words leading-snug">${ch.detalle}${partialNote}</p>
+    </div>`;
+  }).join('');
+
+  const recentPays = state.fiadosMovs.filter(f => f.cliente_id === clientId && f.tipo === 'pago').slice(0, 6);
+  const payWrap = document.getElementById('ctPaymentsWrap');
+  if (recentPays.length) {
+    payWrap.classList.remove('hidden');
+    document.getElementById('ctPaymentsList').innerHTML = recentPays.map(p => `
+      <div class="py-2 flex items-center justify-between gap-2 text-xs">
+        <div class="min-w-0">
+          <div class="font-bold text-emerald-800">${p.detalle}</div>
+          <div class="text-[11px] text-slate-500">${fmtDateTime(p.fecha)}</div>
+        </div>
+        <strong class="text-emerald-700 font-extrabold tabular-nums shrink-0">-${fmtMoney(p.monto)}</strong>
+      </div>`).join('');
+  } else payWrap.classList.add('hidden');
+
+  const envs = computeClientEnvases().filter(e => e.clienteId === clientId);
+  const envWrap = document.getElementById('ctEnvasesWrap');
+  if (envs.length) {
+    envWrap.classList.remove('hidden');
+    document.getElementById('ctEnvasesList').innerHTML = envs.map(e =>
+      `<div>• ${e.cantidad} × ${e.tipoEnvase} <span class="text-indigo-600 font-normal">(desde ${fmtShortDate(e.desde)})</span></div>`
+    ).join('');
+  } else envWrap.classList.add('hidden');
+
+  document.getElementById('modalClientTicket').classList.remove('hidden');
+}
+
+async function openSaleDetailModal(ventaId) {
+  const v = state.ventasTurno.find(x => x.id === ventaId);
+  if (!v) return;
+  const badgeCls = v.metodo_pago === 'MercadoPago' ? 'bg-sky-100 text-sky-800' : v.metodo_pago === 'Mixto' ? 'bg-indigo-100 text-indigo-800' : v.metodo_pago === 'Fiado' ? 'bg-amber-100 text-amber-900' : 'bg-emerald-100 text-emerald-800';
+  const badge = document.getElementById('sdMethodBadge');
+  badge.className = `px-2 py-0.5 rounded text-xs font-bold ${badgeCls}`;
+  badge.textContent = v.metodo_pago;
+  document.getElementById('sdDateTime').textContent = fmtDateTime(v.fecha);
+  document.getElementById('sdTotal').textContent = fmtMoney(v.total);
+
+  const mE = Number(v.monto_efectivo || 0), mM = Number(v.monto_mp || 0), tot = Number(v.total || 0);
+  const pills = [];
+  if (mE > 0) pills.push(`<span class="px-2.5 py-1 rounded-lg bg-emerald-100 text-emerald-800 tabular-nums">💵 Efectivo: ${fmtMoney(mE)}</span>`);
+  if (mM > 0) pills.push(`<span class="px-2.5 py-1 rounded-lg bg-sky-100 text-sky-800 tabular-nums">📱 MercadoPago: ${fmtMoney(mM)}</span>`);
+  if (v.metodo_pago === 'Fiado') {
+    const rest = Math.max(0, Math.round((tot - mE - mM) * 100) / 100);
+    if (rest > 0) pills.push(`<span class="px-2.5 py-1 rounded-lg bg-amber-100 text-amber-900 tabular-nums">📒 Fiado: ${fmtMoney(rest)}</span>`);
+  }
+  document.getElementById('sdPayBreakdown').innerHTML = pills.join('') || `<span class="text-slate-500">${v.metodo_pago}</span>`;
+  document.getElementById('sdGanancia').textContent = Number(v.ganancia || 0) > 0 ? `Ganancia est.: ${fmtMoney(v.ganancia)}` : '';
+  document.getElementById('sdItemsList').innerHTML = '<p class="text-xs text-slate-400 py-4 text-center">Cargando detalle...</p>';
+  document.getElementById('modalSaleDetail').classList.remove('hidden');
+
+  const items = await apiGetSaleItems(ventaId);
+  if (items && items.length) {
+    document.getElementById('sdItemsList').innerHTML = items.map(i => {
+      const qtyTxt = i.tipo === 'Pesable' ? `${Math.round(i.cantidad)} g` : i.tipo === 'Libre' ? 'Monto libre / ajuste' : `${i.cantidad} u × ${fmtMoney(i.precio_unitario)}`;
+      const sub = Number(i.subtotal || 0);
+      return `<div class="py-2.5 flex items-start justify-between gap-2">
+        <div class="min-w-0">
+          <div class="text-sm font-bold text-slate-800 whitespace-normal break-words">${i.nombre_snapshot || i.nombre}</div>
+          <div class="text-xs text-slate-500">${qtyTxt}</div>
+        </div>
+        <strong class="text-sm font-extrabold tabular-nums shrink-0 ${sub < 0 ? 'text-amber-600' : 'text-slate-900'}">${sub < 0 ? '-' + fmtMoney(Math.abs(sub)) : fmtMoney(sub)}</strong>
+      </div>`;
+    }).join('');
+  } else {
+    document.getElementById('sdItemsList').innerHTML = `<div class="py-3 text-sm font-semibold text-slate-700 whitespace-normal break-words leading-relaxed">${v.detalle_resumen}</div>`;
+  }
 }
 
 function openEditClientModal(clientId) {
@@ -1833,7 +2045,7 @@ function bindEvents() {
         await apiSaveSale([item], mode, mode === 'Efectivo' ? val : 0, mode === 'MercadoPago' ? val : 0);
         document.getElementById('quickSaleAmount').value = '';
         await refreshAllData(); showToast(`Cobro rápido ${fmtMoney(val)} (${mode}) OK`);
-      } catch (e) { showToast('Error guardando venta', 'error'); }
+      } catch (e) { console.error(e); showToast('Error guardando venta: ' + errMsg(e), 'error'); }
       finally { isBusy = false; }
     });
   }
@@ -1912,14 +2124,14 @@ function bindEvents() {
     if (isBusy || !state.cart.length) return; isBusy = true;
     const btn = document.getElementById('btnConfirmCashPay'); btn.disabled = true; btn.textContent = 'Guardando...';
     try { await apiSaveSale(state.cart, 'Efectivo', state.cart.reduce((s, i) => s + i.subtotal, 0), 0); state.cart = []; document.getElementById('modalCashPay').classList.add('hidden'); await refreshAllData(); showToast('Venta en Efectivo registrada'); }
-    catch (e) { showToast('Error al guardar venta', 'error'); }
+    catch (e) { console.error(e); showToast('Error al guardar venta: ' + errMsg(e), 'error'); }
     finally { isBusy = false; btn.disabled = false; btn.textContent = 'Confirmar Venta Efectivo'; }
   });
   document.getElementById('btnPayMP').addEventListener('click', async () => {
     if (isBusy || !state.cart.length) return; isBusy = true;
     const btn = document.getElementById('btnPayMP'); btn.disabled = true; btn.textContent = '...';
     try { await apiSaveSale(state.cart, 'MercadoPago', 0, state.cart.reduce((s, i) => s + i.subtotal, 0)); state.cart = []; await refreshAllData(); showToast('Venta MercadoPago registrada'); }
-    catch (e) { showToast('Error al guardar venta', 'error'); }
+    catch (e) { console.error(e); showToast('Error al guardar venta: ' + errMsg(e), 'error'); }
     finally { isBusy = false; btn.disabled = false; btn.textContent = '📱 MercadoPago'; }
   });
   document.getElementById('btnPayMixed').addEventListener('click', () => { const total = Math.round(state.cart.reduce((s, i) => s + i.subtotal, 0)); document.getElementById('mixedPayTotal').textContent = fmtMoney(total); document.getElementById('mixedCashInput').value = Math.round(total / 2); document.getElementById('mixedMpInput').value = total - Math.round(total / 2); document.getElementById('mixedPayWarning').classList.add('hidden'); document.getElementById('modalMixedPay').classList.remove('hidden'); });
@@ -1930,7 +2142,7 @@ function bindEvents() {
     if (Math.abs((ef + mp) - total) > 5) { const w = document.getElementById('mixedPayWarning'); w.textContent = `La suma (${fmtMoney(ef + mp)}) no coincide con el total (${fmtMoney(total)}).`; w.classList.remove('hidden'); return; }
     isBusy = true;
     try { await apiSaveSale(state.cart, 'Mixto', ef, mp); state.cart = []; document.getElementById('modalMixedPay').classList.add('hidden'); await refreshAllData(); showToast('Venta Mixta registrada'); }
-    catch (e) { showToast('Error al guardar venta mixta', 'error'); }
+    catch (e) { console.error(e); showToast('Error venta mixta: ' + errMsg(e), 'error'); }
     finally { isBusy = false; }
   });
 
@@ -1948,18 +2160,21 @@ function bindEvents() {
   document.getElementById('fiadoPartMp').addEventListener('input', updateFiadoPartPreview);
   document.getElementById('btnPayFiado').addEventListener('click', () => { if (state.cart.length) openFiadoChargeModal('ticket'); });
   document.getElementById('btnNewManualFiado').addEventListener('click', () => openFiadoChargeModal('manual'));
+  document.getElementById('fiadoNewClientName').addEventListener('input', e => { if (e.target.value.trim()) document.getElementById('fiadoClientSelect').value = ''; });
+  document.getElementById('fiadoClientSelect').addEventListener('change', e => { if (e.target.value) document.getElementById('fiadoNewClientName').value = ''; });
   document.getElementById('btnConfirmFiadoCharge').addEventListener('click', () => {
     const selId = document.getElementById('fiadoClientSelect').value, newName = document.getElementById('fiadoNewClientName').value.trim(), newPhone = document.getElementById('fiadoNewClientPhone').value.trim();
     if (!selId && !newName) return showToast('Elegí un cliente o escribí un nombre nuevo', 'warn');
-    const montoCheck = state.fiadoChargeMode === 'ticket' ? Math.round(state.cart.reduce((s, i) => s + i.subtotal, 0) * 100) / 100 : parseFloat(document.getElementById('fiadoManualMonto').value);
+    const montoCheck = state.fiadoChargeMode === 'ticket' ? Math.round(state.cart.reduce((s, i) => s + i.subtotal, 0) * 100) / 100 : parseNum(document.getElementById('fiadoManualMonto').value);
     if (!montoCheck || montoCheck <= 0) return showToast('Ingresá un monto válido', 'warn');
-    const pEfec = state.fiadoChargeMode === 'ticket' ? Math.max(0, parseFloat(document.getElementById('fiadoPartEfec').value) || 0) : 0;
-    const pMp = state.fiadoChargeMode === 'ticket' ? Math.max(0, parseFloat(document.getElementById('fiadoPartMp').value) || 0) : 0;
+    const pEfec = state.fiadoChargeMode === 'ticket' ? Math.max(0, parseNum(document.getElementById('fiadoPartEfec').value)) : 0;
+    const pMp = state.fiadoChargeMode === 'ticket' ? Math.max(0, parseNum(document.getElementById('fiadoPartMp').value)) : 0;
     const entregaTotal = Math.round((pEfec + pMp) * 100) / 100;
     if (state.fiadoChargeMode === 'ticket' && entregaTotal >= montoCheck) return showToast('La entrega ya cubre el ticket: cobralo directo en Efec / MP / Mixto', 'warn');
     const restoFiado = Math.round((montoCheck - entregaTotal) * 100) / 100;
     guardLargeAmount(montoCheck, 'Fiado', async () => {
       if (isBusy) return; isBusy = true;
+      const btn = document.getElementById('btnConfirmFiadoCharge'); btn.disabled = true; btn.textContent = 'Guardando...';
       try {
         let clienteId = selId, clienteNombre = state.clientes.find(c => c.id === selId)?.nombre || newName;
         if (newName) { const created = await apiCreateClient(newName, newPhone); clienteId = created.id; clienteNombre = created.nombre; }
@@ -1973,8 +2188,8 @@ function bindEvents() {
         }
         document.getElementById('modalFiadoCharge').classList.add('hidden'); await refreshAllData();
         showToast(entregaTotal > 0 ? `Entregó ${fmtMoney(entregaTotal)} y quedó ${fmtMoney(restoFiado)} fiado a ${clienteNombre}` : `Fiado anotado a ${clienteNombre}`);
-      } catch (e) { showToast('Error registrando fiado', 'error'); }
-      finally { isBusy = false; }
+      } catch (e) { console.error('Fiado error:', e); showToast('Error registrando fiado: ' + errMsg(e), 'error'); }
+      finally { isBusy = false; btn.disabled = false; btn.textContent = 'Confirmar Fiado'; }
     });
   });
 
@@ -1990,12 +2205,50 @@ function bindEvents() {
     if (ed) openEditClientModal(ed.dataset.editClient);
     else if (del) requestDeleteClient(del.dataset.deleteClient);
   });
+  document.getElementById('btnQuickCreateClient').addEventListener('click', async () => {
+    if (isBusy) return;
+    const nombre = document.getElementById('quickNewClientName').value.trim(), tel = document.getElementById('quickNewClientPhone').value.trim();
+    if (!nombre) return showToast('Escribí un nombre para crear la persona', 'warn');
+    isBusy = true;
+    const btn = document.getElementById('btnQuickCreateClient'); btn.disabled = true; btn.textContent = '...';
+    try {
+      await apiCreateClient(nombre, tel);
+      document.getElementById('quickNewClientName').value = '';
+      document.getElementById('quickNewClientPhone').value = '';
+      await refreshAllData();
+      showToast(`Persona "${nombre}" creada`);
+    } catch (e) { console.error(e); showToast('Error creando persona: ' + errMsg(e), 'error'); }
+    finally { isBusy = false; btn.disabled = false; btn.textContent = '+ Crear'; }
+  });
   document.getElementById('btnSaveClientEdit').addEventListener('click', async () => {
+    if (isBusy) return;
     const id = document.getElementById('editClientId').value, nombre = document.getElementById('editClientName').value.trim(), tel = document.getElementById('editClientPhone').value.trim();
     if (!nombre) return showToast('El nombre no puede quedar vacío', 'warn');
-    await apiUpdateClient(id, nombre, tel);
-    document.getElementById('modalEditClient').classList.add('hidden');
-    await refreshAllData(); showToast('Datos de la persona actualizados');
+    isBusy = true;
+    const btn = document.getElementById('btnSaveClientEdit'); btn.disabled = true; btn.textContent = 'Guardando...';
+    try {
+      await apiUpdateClient(id, nombre, tel);
+      document.getElementById('modalEditClient').classList.add('hidden');
+      await refreshAllData(); showToast('Datos de la persona actualizados');
+    } catch (e) { console.error(e); showToast('Error actualizando persona: ' + errMsg(e), 'error'); }
+    finally { isBusy = false; btn.disabled = false; btn.textContent = 'Guardar Cambios'; }
+  });
+  document.getElementById('btnCtCobrar').addEventListener('click', () => {
+    if (!activeClientTicketId) return;
+    document.getElementById('modalClientTicket').classList.add('hidden');
+    const btn = document.querySelector(`[data-pay-client="${activeClientTicketId}"]`);
+    if (btn) btn.click();
+  });
+  document.getElementById('btnCtWhatsapp').addEventListener('click', () => {
+    if (!activeClientTicketId) return;
+    const d = computeClientDebts().find(x => x.cliente.id === activeClientTicketId);
+    if (!d) return;
+    const env = computeClientEnvases().filter(x => x.clienteId === d.cliente.id);
+    const itemsTxt = d.unpaidCharges.slice(0, 12).map(ch => `  - ${fmtShortDate(ch.fecha)}: ${ch.detalle} (${fmtMoney(ch.restante)})`).join('%0A');
+    let msg = `Hola ${d.cliente.nombre}, te paso el detalle de tu cuenta en la despensa:%0A• Total adeudado: ${fmtMoney(d.saldo)} (${d.diasDeuda === 0 ? 'hoy' : 'hace ' + d.diasDeuda + ' días'})%0A${itemsTxt}`;
+    if (env.length) msg += `%0A• Envases prestados: ${env.map(x => x.cantidad + ' ' + x.tipoEnvase).join(', ')}`;
+    const phone = (d.cliente.telefono || '').replace(/[^0-9]/g, '');
+    window.open(phone ? `https://wa.me/${phone.startsWith('54') ? phone : '549' + phone}?text=${msg}` : `https://wa.me/?text=${msg}`, '_blank');
   });
   document.getElementById('btnDeleteClientFromModal').addEventListener('click', () => {
     requestDeleteClient(document.getElementById('editClientId').value);
@@ -2022,6 +2275,8 @@ function bindEvents() {
     renderClientesSection();
   }));
   document.getElementById('fiadosList').addEventListener('click', e => {
+    const viewTicket = e.target.closest('[data-view-client-ticket]');
+    if (viewTicket) { openClientTicketModal(viewTicket.dataset.viewClientTicket); return; }
     const payBtn = e.target.closest('[data-pay-client]'), waBtn = e.target.closest('[data-wa-debt]'), copyBtn = e.target.closest('[data-copy-debt]'), editBtn = e.target.closest('[data-edit-client]');
     if (waBtn) {
       const d = computeClientDebts().find(x => x.cliente.id === waBtn.dataset.waDebt);
@@ -2090,7 +2345,7 @@ function bindEvents() {
         if (mM > 0) await apiPayFiado({ clienteId: cid, clienteNombre: cname, monto: mM, metodoPago: 'MercadoPago', canceloTotal: canc });
         document.getElementById('modalFiadoPay').classList.add('hidden'); await refreshAllData();
         showToast(`Cobro mixto (${fmtMoney(mE)} Efec + ${fmtMoney(mM)} MP) ingresado a Caja`);
-      } catch (e) { showToast('Error registrando pago mixto', 'error'); }
+      } catch (e) { console.error(e); showToast('Error pago mixto: ' + errMsg(e), 'error'); }
       finally { isBusy = false; }
       return;
     }
@@ -2099,7 +2354,7 @@ function bindEvents() {
     if (val > max) return showToast(`El monto no puede superar la deuda (${fmtMoney(max)})`, 'warn');
     isBusy = true;
     try { await apiPayFiado({ clienteId: cid, clienteNombre: cname, monto: val, metodoPago: met, canceloTotal: val >= max }); document.getElementById('modalFiadoPay').classList.add('hidden'); await refreshAllData(); showToast(`Cobro de ${fmtMoney(val)} ingresado a Caja (${met})`); }
-    catch (e) { showToast('Error registrando pago', 'error'); }
+    catch (e) { console.error(e); showToast('Error pago: ' + errMsg(e), 'error'); }
     finally { isBusy = false; }
   });
 
@@ -2115,7 +2370,7 @@ function bindEvents() {
       let clienteId = selId; if (newName) { const created = await apiCreateClient(newName); clienteId = created.id; }
       await apiEnvaseMov({ clienteId, tipoEnvase, tipo: 'prestamo', cantidad, nota });
       document.getElementById('modalEnvaseLoan').classList.add('hidden'); await refreshAllData(); showToast(`Préstamo registrado: ${cantidad} × ${tipoEnvase}`);
-    } catch (e) { showToast('Error registrando envase', 'error'); }
+    } catch (e) { console.error(e); showToast('Error envase: ' + errMsg(e), 'error'); }
     finally { isBusy = false; }
   });
   document.getElementById('envasesList').addEventListener('click', e => {
@@ -2131,7 +2386,7 @@ function bindEvents() {
     if (!cantidad || cantidad <= 0 || cantidad > max) return showToast(`Ingresá entre 1 y ${max}`, 'warn');
     isBusy = true;
     try { await apiEnvaseMov({ clienteId, tipoEnvase, tipo: 'devolucion', cantidad, nota: cantidad === max ? 'Devolución total' : 'Devolución parcial' }); document.getElementById('modalEnvaseReturn').classList.add('hidden'); await refreshAllData(); showToast('Devolución de envase registrada'); }
-    catch (e) { showToast('Error registrando devolución', 'error'); }
+    catch (e) { console.error(e); showToast('Error devolución: ' + errMsg(e), 'error'); }
     finally { isBusy = false; }
   });
 
@@ -2208,6 +2463,8 @@ function bindEvents() {
     });
   });
   document.getElementById('turnoMovsList').addEventListener('click', e => {
+    const viewSale = e.target.closest('[data-view-sale]');
+    if (viewSale && !e.target.closest('[data-annul-sale]')) { openSaleDetailModal(viewSale.dataset.viewSale); return; }
     const delSale = e.target.closest('[data-annul-sale]'), delMov = e.target.closest('[data-annul-mov]');
     if (delSale) openConfirm('Anular venta', `¿Seguro que querés anular la venta de ${delSale.dataset.annulDesc}?`, true, async () => { await apiAnnulSale(delSale.dataset.annulSale); await refreshAllData(); showToast('Venta anulada'); });
     else if (delMov) openConfirm('Anular movimiento', '¿Anular este gasto/ingreso de caja chica?', true, async () => { await apiAnnulMovimiento(delMov.dataset.annulMov); await refreshAllData(); showToast('Movimiento anulado'); });
@@ -2259,8 +2516,12 @@ function bindEvents() {
     if (!pendingConfirmAction) return;
     if (pendingConfirmAction.needPin && document.getElementById('confirmPinInput').value !== state.pin) return showToast('PIN incorrecto', 'error');
     const fn = pendingConfirmAction.onOk; pendingConfirmAction = null;
+    const btn = document.getElementById('btnConfirmOk');
+    btn.disabled = true;
     document.getElementById('modalConfirm').classList.add('hidden');
-    await fn();
+    try { await fn(); }
+    catch (e) { console.error(e); showToast('Error: ' + errMsg(e), 'error'); }
+    finally { btn.disabled = false; }
   });
 
   // Config & Exports
